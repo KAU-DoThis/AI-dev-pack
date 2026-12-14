@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>프로젝트 작업실</title>
+  <link rel="stylesheet" href="/board.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="프로젝트 작업실 홈"><span class="brand-mark" aria-hidden="true"><i></i></span>프로젝트 작업실</a>
+      <nav aria-label="주 메뉴">
+        <button data-page="projects">프로젝트</button>
+        <button data-page="agents">에이전트 매니저</button>
+        <button data-page="connections">모델 연결</button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <output id="notice" role="status"></output>
+    <div id="projectsPage">
+      <div class="page-heading">
+        <h1>프로젝트 게시판</h1>
+        <button id="newProject" class="primary"><span class="plus" aria-hidden="true"></span>프로젝트 만들기</button>
+      </div>
+      <section class="directory" aria-label="프로젝트 목록">
+        <div class="directory-tools">
+          <div class="filters" id="projectFilters" role="group" aria-label="실행 상태 필터">
+            <button type="button" data-status="all" aria-pressed="true">전체 <span id="projectCount">0</span></button>
+            <button type="button" data-status="running" aria-pressed="false">진행 중</button>
+            <button type="button" data-status="paused" aria-pressed="false">일시정지</button>
+            <button type="button" data-status="ended" aria-pressed="false">종료</button>
+            <button type="button" data-status="idle" aria-pressed="false">시작 전</button>
+          </div>
+          <label class="search-field"><span class="lens" aria-hidden="true"></span><input id="projectQuery" type="search" aria-label="프로젝트 제목 검색" placeholder="프로젝트 제목 검색"></label>
+        </div>
+        <div class="project-columns project-labels" aria-hidden="true"><span>프로젝트 제목</span><span>실행 상태</span><span>진행 현황</span><span>최근 활동</span></div>
+        <div id="projectList"></div>
+        <div class="list-footer"><span id="projectRange" role="status"></span><div class="page-controls"><button id="projectPrev" aria-label="이전 페이지"><span class="arrow prev" aria-hidden="true"></span></button><button id="projectNext" aria-label="다음 페이지"><span class="arrow" aria-hidden="true"></span></button></div></div>
+      </section>
+    </div>
+
+    <div id="agentsPage" hidden>
+      <div class="page-heading"><h1>에이전트 매니저</h1><button id="newAgent" class="primary"><span class="plus" aria-hidden="true"></span>에이전트 만들기</button></div>
+      <div id="agentList" class="record-list"></div>
+      <form id="agentForm" class="editor-form" hidden>
+        <h2 id="agentTitle"></h2>
+        <label>이름<input name="name" required maxlength="100"></label>
+        <label>페르소나<textarea name="persona" required rows="5" placeholder="역할, 관점, 작업 방식을 작성하세요"></textarea></label>
+        <fieldset><legend>특성</legend><div class="checks" id="traits"></div><label>사용자 정의 특성 (쉼표로 구분)<input name="custom"></label></fieldset>
+        <label>모델 연결<select name="connection"></select></label>
+        <label>사용할 모델<select name="model"></select></label>
+        <button type="button" id="refreshAgentModels" class="secondary">설치 모델 새로고침</button>
+        <p id="agentReady"></p><button type="button" id="toConnection" class="secondary">Ollama 연결 설정</button>
+        <p>변경 사항은 다음 실행부터 적용됩니다.</p><button class="primary">프로필 저장</button>
+      </form>
+    </div>
+
+    <div id="connectionsPage" hidden>
+      <div class="page-heading"><h1>모델 연결</h1><button id="newConnection" class="primary"><span class="plus" aria-hidden="true"></span>Ollama 연결 설정</button></div>
+      <div id="connectionList" class="record-list"></div>
+      <form id="connectionForm" class="editor-form" hidden>
+        <h2>Ollama 연결 설정</h2><label>연결 이름<input name="name" required></label><label>Ollama 서버 주소<input name="url" type="url" required></label>
+        <p>작업실 백엔드에서 접근할 주소입니다. 다른 PC나 컨테이너에서 Ollama를 실행하면 해당 서버 주소를 입력하세요.</p><button class="primary">연결 저장</button>
+      </form>
+    </div>
+
+    <div id="editorPage" hidden>
+      <div class="page-heading"><h1 id="projectTitle"></h1></div>
+      <form id="projectForm" class="editor-form">
+        <label>프로젝트 이름<input name="name" required></label>
+        <label>목표<textarea name="goal" rows="4" required></textarea></label>
+        <label id="initialFile">입력 파일 (UTF-8)<input type="file" name="file" multiple></label>
+        <fieldset id="workOptions">
+          <legend>파일 작업 방식</legend><label><input type="checkbox" name="segmented"> 긴 파일을 구간별로 작업</label>
+          <div id="rangeFields" hidden>
+            <div class="field-pair"><label>원본 파일<select name="source"></select></label><label>결과 사본 경로<input name="target" placeholder="bundle.ko.properties"></label></div>
+            <label>턴당 최대 줄 수<input type="number" name="chunkLines" min="1" max="64" value="32"></label><small>승인된 구간을 사본에 차례로 추가합니다. 원본의 줄 수와 줄바꿈을 보존합니다.</small>
+          </div>
+        </fieldset>
+        <fieldset><legend>참여 에이전트</legend><div id="choices"></div><strong id="count"></strong> <button type="button" class="secondary" id="addProfile">에이전트 만들기</button></fieldset>
+        <fieldset>
+          <legend>의결 설정</legend><div class="checks"><label><input type="checkbox" name="ac"> 익명 코멘트</label><label><input type="checkbox" name="av" checked> 무기명 투표</label><label><input type="checkbox" name="live"> 진행 중 집계 공개</label></div>
+          <label>최대 수정 횟수<input type="number" name="rev" min="0" max="20" value="2" required></label>
+        </fieldset>
+        <button class="primary">프로젝트 저장</button>
+      </form>
+    </div>
+
+    <div id="detailPage" hidden>
+      <button type="button" id="backProjects" class="back"><span class="arrow prev" aria-hidden="true"></span>프로젝트 목록</button>
+      <div class="page-heading project-heading">
+        <div><h1 id="projectName"></h1><details class="project-goal"><summary>프로젝트 목표</summary><p id="goal"></p></details></div>
+        <button id="editProject" class="secondary">프로젝트 설정 편집</button>
+      </div>
+      <a class="mobile-status" href="#projectTools" id="jumpToTools">실행 현황 및 작업 파일 ↓</a>
+      <div class="workspace-grid">
+        <section class="board-panel" aria-label="토론 게시판">
+          <div class="board-heading"><h2>토론 게시판</h2><div class="board-filters">
+            <select id="eventFilter" aria-label="토론 필터"><option value="all">전체 토론</option><option value="errors">오류 포함</option><option value="revisions">수정 요청</option><option value="applied">적용 완료</option></select>
+            <label class="search-field"><span class="lens" aria-hidden="true"></span><input id="query" type="search" aria-label="토론 검색" placeholder="제목 · 본문 · 파일 검색"></label>
+          </div></div>
+          <div class="thread-labels thread-columns" aria-hidden="true"><span>토론 제목</span><span>작성자</span><span>최근 활동</span></div>
+          <div id="events"></div><div class="pager"><button id="latest" class="secondary">최근 토론</button><button id="older" class="secondary">이전 토론 →</button></div>
+        </section>
+        <aside class="tools-column" id="projectTools">
+          <section><h2>실행 현황</h2><div id="status"></div><div id="workProgress"></div><p id="blocked"></p><div class="row" id="controls"></div><details class="minor"><summary>개발·테스트 기능</summary><button id="mockStart">Mock 번역 시연 시작</button></details></section>
+          <section><h2>참여 에이전트</h2><div id="members"></div></section>
+          <section><h2>작업 파일</h2><div id="files"></div><div id="content"></div><details class="minor"><summary>파일 업로드</summary><form id="upload"><label>파일<input name="file" type="file" required></label><label>저장 경로<input name="path" placeholder="기본값은 원래 파일명"></label><button>업로드</button></form></details></section>
+          <section><h2>공동 규칙</h2><div id="rules"></div></section>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <script src="/board.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
