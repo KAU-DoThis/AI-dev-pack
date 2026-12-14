@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fintris · Agent Lab</title><link rel="icon" href="/assets/brand.svg">
+<link rel="stylesheet" href="/assets/style.css"><script defer src="/assets/app.js"></script>
+</head>
+<body>
+<div id="shell">
+<div class="scrim" data-do="dismiss"></div>
+<aside id="sessions">
+  <div class="brand"><img src="/assets/brand.svg" alt="">Fintris <span>Agent Lab</span>
+    <button class="icon" data-do="side" aria-label="세션 목록 닫기" data-icon="left"></button>
+  </div>
+  <button class="primary new" data-do="new"><i data-icon="plus"></i>새 대화</button>
+  <div class="slabel"><span>대화 세션</span><small id="sn"></small><button class="icon" data-do="find" aria-label="세션 검색" data-icon="search"></button></div>
+  <input id="filter" placeholder="대화 제목 검색" aria-label="대화 제목 검색" hidden>
+  <nav id="rooms" aria-label="세션 목록"></nav>
+  <footer><button data-do="help"><i data-icon="help"></i>사용 가이드</button>
+    <button data-do="server"><i data-icon="server"></i>로컬 서버 <span id="live"><b></b>연결 중</span></button></footer>
+</aside>
+<main>
+  <header>
+    <button data-do="side" class="icon opener" data-icon="left" aria-label="세션 목록 열기"></button>
+    <button data-do="server" class="model"><i data-icon="cpu"></i><span id="model">Ollama</span><i data-icon="down"></i></button>
+    <div class="spacer"></div><button class="soft" data-do="reset" title="현재 세션 초기화"><i data-icon="reset"></i><span>세션 초기화</span></button>
+    <button class="inspect" data-do="inspect" title="실행 과정 열기 및 닫기"><i data-icon="activity"></i><span>실행 과정</span></button>
+  </header>
+  <div id="notice" role="status" hidden></div>
+  <div id="scroll">
+    <section id="welcome">
+      <svg class="flame" viewBox="0 0 158 124" role="img" aria-label="초불이">
+        <defs>
+          <linearGradient id="ember" x1=".1" y1=".25" x2=".74" y2="1"><stop stop-color="#ffcf54"/><stop offset=".58" stop-color="#ffac33"/><stop offset="1" stop-color="#fa7931"/></linearGradient>
+          <linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffdc61"/><stop offset="1" stop-color="#fff4ab"/></linearGradient>
+        </defs>
+        <ellipse cx="78" cy="114" rx="33" ry="4" fill="#192922" opacity=".07"/>
+        <g class="floater">
+        <path fill="url(#ember)" d="M74 5c-3 19-29 28-24 48-6-2-11-10-12-16C12 72 36 107 77 107c34 0 53-22 47-49-3-13-11-21-16-24 2 8-1 15-5 18C106 30 85 11 74 5"/>
+        <path fill="url(#light)" d="M77 105c-19 0-33-10-30-26 2-13 14-15 22-23 5-5 7-10 6-16 12 8 20 16 22 27 2-2 4-5 5-8 19 26 1 46-25 46"/>
+        <path d="M65 69v5m25-5v5" stroke="#4e351f" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M73 78q4.5 6 9 0" fill="none" stroke="#4e351f" stroke-linecap="round" stroke-width="2.6"/>
+        <g fill="#ff9870"><ellipse cx="56" cy="79" rx="5" ry="3.2"/><ellipse cx="99" cy="79" rx="5" ry="3.2"/></g>
+        <path d="M70 29q-7 7-9 12" stroke="#fff2a8" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+        </g>
+        <path fill="#33b594" d="M24 19q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10"/>
+        <path fill="#ffb936" d="M136 57q1 7 7 8-6 1-7 8-2-7-8-8 6-1 8-8"/>
+        <circle cx="121" cy="18" r="3.5" fill="#ffca52"/><circle cx="19" cy="83" r="3" fill="#ffc16e"/>
+      </svg>
+      <h1>무엇이 궁금하세요?</h1>
+      <p>초불이에게 질문하고 답변이 만들어지는 과정을 살펴보세요.</p>
+      <div id="ideas"></div>
+    </section>
+    <section id="messages" aria-label="채팅 내용"></section>
+  </div>
+  <div id="bottom">
+    <div id="waiting" hidden></div>
+    <div id="compose">
+      <textarea id="input" rows="1" placeholder="초불이에게 메시지 보내기" maxlength="8000" aria-label="메시지"></textarea>
+      <div class="bar"><button data-do="batch" id="batch"><i data-icon="list"></i>여러 질문</button>
+        <label id="moodPicker" class="mood" title="초불이 기분" hidden>
+          <i id="moodIcon"></i><span>기분</span>
+          <select id="mood" aria-label="초불이 기분" disabled></select>
+          <i data-icon="down"></i>
+        </label>
+        <span class="spacer"></span><span id="hint">Shift + Enter 줄바꿈</span>
+        <button class="icon stop" data-do="cancel" aria-label="응답 중지" data-icon="square" hidden></button>
+        <button class="send" data-do="send" aria-label="보내기" data-icon="up" disabled></button></div>
+    </div>
+    <div class="smallNote"><i data-icon="lock"></i>대화는 이 PC의 메모리에만 보관됩니다. 웹 도구 사용 시 검색어나 URL이 전송됩니다.</div>
+  </div>
+</main>
+<aside id="inspector">
+  <div class="insHead"><strong><i data-icon="activity"></i>실행 과정</strong><button class="icon" data-do="inspect" data-icon="x" aria-label="실행 과정 닫기"></button></div>
+  <div id="tabs"><button data-tab="plan">계획</button><button data-tab="events">이벤트</button><button data-tab="raw">JSON</button></div>
+  <div id="trace"></div>
+  <div id="sessionInfo"></div>
+</aside>
+</div>
+<dialog id="modal"><form id="form"><div class="dialogTitle"><h2></h2><button type="button" class="icon" data-do="close" data-icon="x" aria-label="닫기"></button></div><div id="modalBody"></div><div class="actions"><button type="button" class="secondary" data-do="close">취소</button><button id="accept" class="primary">확인</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
