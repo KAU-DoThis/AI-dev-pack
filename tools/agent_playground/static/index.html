@@ -12,7 +12,9 @@
   <div class="brand"><img src="/assets/brand.svg" alt="">Fintris <span>Agent Lab</span>
     <button class="icon" data-do="side" aria-label="세션 목록 닫기" data-icon="left"></button>
   </div>
-  <button class="primary new" data-do="new"><i data-icon="plus"></i>새 대화</button>
+  <button class="primary new" data-do="new"><i data-icon="plus"></i><span id="newLabel">새 대화</span></button>
+  <button id="newUser" data-do="newUser" hidden><i data-icon="msg"></i>새 사용자로 시작</button>
+  <button id="plain" data-do="plain" hidden><i data-icon="cpu"></i>모델만 테스트</button>
   <div class="slabel"><span>대화 세션</span><small id="sn"></small><button class="icon" data-do="find" aria-label="세션 검색" data-icon="search"></button></div>
   <input id="filter" placeholder="대화 제목 검색" aria-label="대화 제목 검색" hidden>
   <nav id="rooms" aria-label="세션 목록"></nav>
@@ -22,7 +24,7 @@
 <main>
   <header>
     <button data-do="side" class="icon opener" data-icon="left" aria-label="세션 목록 열기"></button>
-    <button data-do="server" class="model"><i data-icon="cpu"></i><span id="model">Ollama</span><i data-icon="down"></i></button>
+    <button data-do="model" class="model"><i data-icon="cpu"></i><span class="target"><span id="model">Ollama</span><small id="remote" hidden></small></span><i data-icon="down"></i></button>
     <div class="spacer"></div><button class="soft" data-do="reset" title="현재 세션 초기화"><i data-icon="reset"></i><span>세션 초기화</span></button>
     <button class="inspect" data-do="inspect" title="실행 과정 열기 및 닫기"><i data-icon="activity"></i><span>실행 과정</span></button>
   </header>
@@ -48,7 +50,7 @@
         <circle cx="121" cy="18" r="3.5" fill="#ffca52"/><circle cx="19" cy="83" r="3" fill="#ffc16e"/>
       </svg>
       <h1>무엇이 궁금하세요?</h1>
-      <p>초불이에게 질문하고 답변이 만들어지는 과정을 살펴보세요.</p>
+      <p id="intro">초불이에게 질문하고 답변이 만들어지는 과정을 살펴보세요.</p>
       <div id="ideas"></div>
     </section>
     <section id="messages" aria-label="채팅 내용"></section>
@@ -63,16 +65,17 @@
           <select id="mood" aria-label="초불이 기분" disabled></select>
           <i data-icon="down"></i>
         </label>
+        <button id="finance" data-do="finance" hidden><i data-icon="wallet"></i>가상 자금</button>
         <span class="spacer"></span><span id="hint">Shift + Enter 줄바꿈</span>
         <button class="icon stop" data-do="cancel" aria-label="응답 중지" data-icon="square" hidden></button>
         <button class="send" data-do="send" aria-label="보내기" data-icon="up" disabled></button></div>
     </div>
-    <div class="smallNote"><i data-icon="lock"></i>대화는 이 PC의 메모리에만 보관됩니다. 웹 도구 사용 시 검색어나 URL이 전송됩니다.</div>
+    <div class="smallNote"><i data-icon="lock"></i><span id="privacy">대화는 이 PC의 메모리에만 보관됩니다. 웹 도구 사용 시 검색어나 URL이 전송됩니다.</span></div>
   </div>
 </main>
 <aside id="inspector">
   <div class="insHead"><strong><i data-icon="activity"></i>실행 과정</strong><button class="icon" data-do="inspect" data-icon="x" aria-label="실행 과정 닫기"></button></div>
-  <div id="tabs"><button data-tab="plan">계획</button><button data-tab="events">이벤트</button><button data-tab="raw">JSON</button></div>
+  <div id="tabs"><button id="memoryTab" data-tab="memory" hidden>장기기억</button><button data-tab="plan">계획</button><button data-tab="events">이벤트</button><button data-tab="raw">JSON</button></div>
   <div id="trace"></div>
   <div id="sessionInfo"></div>
 </aside>

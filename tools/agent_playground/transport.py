@@ -5,8 +5,33 @@ import queue
 from uuid import uuid4
 
 
+def _recall_counts(messages, text):
+    # Inspect just the current wrapped input. Never copy prompts or remembered text into a trace.
+    for message in reversed(messages):
+        if message.get("role") != "user":
+            continue
+        content = message.get("content", "")
+        if content == text:
+            break
+        if not isinstance(content, str) or not content.startswith("{"):
+            continue
+        try:
+            data = json.loads(content)
+        except (ValueError, RecursionError):
+            continue
+        if data.get("request") != text or not isinstance(data.get("context"), dict):
+            continue
+        context = data["context"]
+        general, events = context.get("memory", {}), context.get("recalledMemories", [])
+        if isinstance(general, dict) and isinstance(events, list):
+            return {"general": sum(len(v) for v in general.values() if isinstance(v, (dict, list))),
+                    "mindmap": len(events)}
+    return {"general": 0, "mindmap": 0}
+
+
 class LocalQueues:
-    def __init__(self, config):
+    def __init__(self, config, *, trace_memory=False):
+        self.trace_memory = trace_memory
         self.result_url = config.result_queue_url
         self.queues = {url: queue.Queue() for url in [self.result_url, *(q.url for q in config.queues)]}
         self.loop = asyncio.get_running_loop()
@@ -30,6 +55,13 @@ class LocalQueues:
             event = {"task": task, "ok": None}
             if task == "llm.chat":
                 event["planning"] = bool(payload.get("response_format"))
+                if self.trace_memory and event["planning"]:
+                    schema = payload["response_format"]["schema"]
+                    if "events" in schema.get("properties", {}):
+                        return  # Background MindMap extraction can overlap another user's chat.
+                    if "oneOf" in schema:
+                        job = self.jobs.store.jobs[active[0]]
+                        event["recall"] = _recall_counts(payload["messages"], job.inbox.messages[0].text)
             else:
                 event["input"] = payload.get("query") or payload.get("url")
             self.traces.setdefault(active[0], {})[rid] = event
@@ -51,7 +83,8 @@ class LocalQueues:
             event["sources"] = [{"title": result.get("title"), "url": result["url"]}]
         elif event["task"] == "llm.chat":
             # A successful worker envelope can still contain a truncated reply.
-            event["finish_reason"] = result.get("finish_reason")
+            if result.get("finish_reason") is not None:
+                event["finish_reason"] = result["finish_reason"]
             event["mode"] = (result.get("structured_output") or {}).get("type")
             event["calls"] = [c["name"] for c in result.get("tool_calls", [])]
 
